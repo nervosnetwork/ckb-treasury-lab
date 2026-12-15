@@ -1848,6 +1848,7 @@ impl ::core::fmt::Display for VotingConfig {
             "minimal_vote_amount",
             self.minimal_vote_amount()
         )?;
+        write!(f, ", {}: {}", "dao_maturity", self.dao_maturity())?;
         let extra_count = self.count_extra_fields();
         if extra_count != 0 {
             write!(f, ", .. ({} fields)", extra_count)?;
@@ -1862,18 +1863,18 @@ impl ::core::default::Default for VotingConfig {
     }
 }
 impl VotingConfig {
-    const DEFAULT_VALUE: [u8; 240] = [
-        240, 0, 0, 0, 60, 0, 0, 0, 61, 0, 0, 0, 93, 0, 0, 0, 94, 0, 0, 0, 126, 0, 0, 0, 127, 0, 0,
-        0, 159, 0, 0, 0, 160, 0, 0, 0, 168, 0, 0, 0, 176, 0, 0, 0, 184, 0, 0, 0, 192, 0, 0, 0, 200,
-        0, 0, 0, 232, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    const DEFAULT_VALUE: [u8; 252] = [
+        252, 0, 0, 0, 64, 0, 0, 0, 65, 0, 0, 0, 97, 0, 0, 0, 98, 0, 0, 0, 130, 0, 0, 0, 131, 0, 0,
+        0, 163, 0, 0, 0, 164, 0, 0, 0, 172, 0, 0, 0, 180, 0, 0, 0, 188, 0, 0, 0, 196, 0, 0, 0, 204,
+        0, 0, 0, 236, 0, 0, 0, 244, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     ];
-    pub const FIELD_COUNT: usize = 14;
+    pub const FIELD_COUNT: usize = 15;
     pub fn total_size(&self) -> usize {
         molecule::unpack_number(self.as_slice()) as usize
     }
@@ -1971,8 +1972,14 @@ impl VotingConfig {
     pub fn minimal_vote_amount(&self) -> Uint64 {
         let slice = self.as_slice();
         let start = molecule::unpack_number(&slice[56..]) as usize;
+        let end = molecule::unpack_number(&slice[60..]) as usize;
+        Uint64::new_unchecked(self.0.slice(start..end))
+    }
+    pub fn dao_maturity(&self) -> Uint64 {
+        let slice = self.as_slice();
+        let start = molecule::unpack_number(&slice[60..]) as usize;
         if self.has_extra_fields() {
-            let end = molecule::unpack_number(&slice[60..]) as usize;
+            let end = molecule::unpack_number(&slice[64..]) as usize;
             Uint64::new_unchecked(self.0.slice(start..end))
         } else {
             Uint64::new_unchecked(self.0.slice(start..))
@@ -2019,6 +2026,7 @@ impl molecule::prelude::Entity for VotingConfig {
             .challenge_time(self.challenge_time())
             .veto_lock_script_hash(self.veto_lock_script_hash())
             .minimal_vote_amount(self.minimal_vote_amount())
+            .dao_maturity(self.dao_maturity())
     }
 }
 #[derive(Clone, Copy)]
@@ -2089,6 +2097,7 @@ impl<'r> ::core::fmt::Display for VotingConfigReader<'r> {
             "minimal_vote_amount",
             self.minimal_vote_amount()
         )?;
+        write!(f, ", {}: {}", "dao_maturity", self.dao_maturity())?;
         let extra_count = self.count_extra_fields();
         if extra_count != 0 {
             write!(f, ", .. ({} fields)", extra_count)?;
@@ -2097,7 +2106,7 @@ impl<'r> ::core::fmt::Display for VotingConfigReader<'r> {
     }
 }
 impl<'r> VotingConfigReader<'r> {
-    pub const FIELD_COUNT: usize = 14;
+    pub const FIELD_COUNT: usize = 15;
     pub fn total_size(&self) -> usize {
         molecule::unpack_number(self.as_slice()) as usize
     }
@@ -2195,8 +2204,14 @@ impl<'r> VotingConfigReader<'r> {
     pub fn minimal_vote_amount(&self) -> Uint64Reader<'r> {
         let slice = self.as_slice();
         let start = molecule::unpack_number(&slice[56..]) as usize;
+        let end = molecule::unpack_number(&slice[60..]) as usize;
+        Uint64Reader::new_unchecked(&self.as_slice()[start..end])
+    }
+    pub fn dao_maturity(&self) -> Uint64Reader<'r> {
+        let slice = self.as_slice();
+        let start = molecule::unpack_number(&slice[60..]) as usize;
         if self.has_extra_fields() {
-            let end = molecule::unpack_number(&slice[60..]) as usize;
+            let end = molecule::unpack_number(&slice[64..]) as usize;
             Uint64Reader::new_unchecked(&self.as_slice()[start..end])
         } else {
             Uint64Reader::new_unchecked(&self.as_slice()[start..])
@@ -2263,6 +2278,7 @@ impl<'r> molecule::prelude::Reader<'r> for VotingConfigReader<'r> {
         Uint64Reader::verify(&slice[offsets[11]..offsets[12]], compatible)?;
         Byte32Reader::verify(&slice[offsets[12]..offsets[13]], compatible)?;
         Uint64Reader::verify(&slice[offsets[13]..offsets[14]], compatible)?;
+        Uint64Reader::verify(&slice[offsets[14]..offsets[15]], compatible)?;
         Ok(())
     }
 }
@@ -2282,9 +2298,10 @@ pub struct VotingConfigBuilder {
     pub(crate) challenge_time: Uint64,
     pub(crate) veto_lock_script_hash: Byte32,
     pub(crate) minimal_vote_amount: Uint64,
+    pub(crate) dao_maturity: Uint64,
 }
 impl VotingConfigBuilder {
-    pub const FIELD_COUNT: usize = 14;
+    pub const FIELD_COUNT: usize = 15;
     pub fn emergent_halt<T>(mut self, v: T) -> Self
     where
         T: ::core::convert::Into<Byte>,
@@ -2383,6 +2400,13 @@ impl VotingConfigBuilder {
         self.minimal_vote_amount = v.into();
         self
     }
+    pub fn dao_maturity<T>(mut self, v: T) -> Self
+    where
+        T: ::core::convert::Into<Uint64>,
+    {
+        self.dao_maturity = v.into();
+        self
+    }
 }
 impl molecule::prelude::Builder for VotingConfigBuilder {
     type Entity = VotingConfig;
@@ -2403,6 +2427,7 @@ impl molecule::prelude::Builder for VotingConfigBuilder {
             + self.challenge_time.as_slice().len()
             + self.veto_lock_script_hash.as_slice().len()
             + self.minimal_vote_amount.as_slice().len()
+            + self.dao_maturity.as_slice().len()
     }
     fn write<W: molecule::io::Write>(&self, writer: &mut W) -> molecule::io::Result<()> {
         let mut total_size = molecule::NUMBER_SIZE * (Self::FIELD_COUNT + 1);
@@ -2435,6 +2460,8 @@ impl molecule::prelude::Builder for VotingConfigBuilder {
         total_size += self.veto_lock_script_hash.as_slice().len();
         offsets.push(total_size);
         total_size += self.minimal_vote_amount.as_slice().len();
+        offsets.push(total_size);
+        total_size += self.dao_maturity.as_slice().len();
         writer.write_all(&molecule::pack_number(total_size as molecule::Number))?;
         for offset in offsets.into_iter() {
             writer.write_all(&molecule::pack_number(offset as molecule::Number))?;
@@ -2453,6 +2480,7 @@ impl molecule::prelude::Builder for VotingConfigBuilder {
         writer.write_all(self.challenge_time.as_slice())?;
         writer.write_all(self.veto_lock_script_hash.as_slice())?;
         writer.write_all(self.minimal_vote_amount.as_slice())?;
+        writer.write_all(self.dao_maturity.as_slice())?;
         Ok(())
     }
     fn build(&self) -> Self::Entity {

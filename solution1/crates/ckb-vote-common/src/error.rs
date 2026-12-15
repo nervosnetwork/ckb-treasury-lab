@@ -90,7 +90,8 @@ pub enum Error {
     VoterLockNotUnlocked = 63,
     /// No DAO deposit of the voter was referenced.
     DaoDepositMissing = 64,
-    /// A DAO deposit is not older than the proposal cell.
+    /// A DAO deposit is not older than the proposal cell by
+    /// `config.dao_maturity` blocks.
     DaoDepositTooNew = 65,
     /// The declared amount does not match the referenced DAO deposits.
     VoteAmountMismatch = 66,

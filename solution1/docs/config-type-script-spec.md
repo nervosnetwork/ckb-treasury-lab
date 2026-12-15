@@ -35,10 +35,11 @@ table VotingConfig {
     challenge_time: Uint64,
     veto_lock_script_hash: Byte32,
     minimal_vote_amount: Uint64,
+    dao_maturity: Uint64,
 }
 ```
 
-The `vote_duration`, `vote_window` and `challenge_time` fields are plain block counts (not `since` values): a script compares them with the relative `since` of the proposal input, or with the block numbers that created the cells. `vote_window` must be less than or equal to `vote_duration`.
+The `vote_duration`, `vote_window`, `challenge_time` and `dao_maturity` fields are plain block counts (not `since` values): a script compares them with the relative `since` of the proposal input, or with the block numbers that created the cells. `vote_window` must be less than or equal to `vote_duration`.
 
 The `emergent_halt` is read by all type scripts (the proposal type script, the vote type script, and the count type script). When set to `1`, all scripts fail. Updating this field halts the voting system.
 

@@ -6,8 +6,8 @@
 //! covers.
 
 use crate::helpers::{
-    CERTIFICATE_CAPACITY, FUNDING_CAPACITY, Fixture, MAX_CYCLES, ONE_CKB, PlacedCell, Proposal,
-    VOTE_AMOUNT, assert_script_error, dep, vote_data,
+    CERTIFICATE_CAPACITY, DAO_MATURITY, FUNDING_CAPACITY, Fixture, MAX_CYCLES, ONE_CKB, PlacedCell,
+    Proposal, VOTE_AMOUNT, assert_script_error, dep, vote_data,
 };
 use ckb_testtool::ckb_types::{
     bytes::Bytes,
@@ -55,8 +55,11 @@ fn vote_setup(fixture: &mut Fixture) -> (Proposal, VotePlan) {
     let spec = fixture.proposal_spec();
     let proposal = fixture.proposal_cell(&spec);
     let voter_lock = fixture.voter_lock.clone();
-    let deposit =
-        fixture.dao_deposit_cell(&voter_lock, VOTE_AMOUNT, Some(proposal.block_number - 10));
+    let deposit = fixture.dao_deposit_cell(
+        &voter_lock,
+        VOTE_AMOUNT,
+        Some(proposal.block_number - DAO_MATURITY),
+    );
     let plan = VotePlan {
         vote_lock: voter_lock.clone(),
         input_lock: voter_lock,
@@ -381,6 +384,36 @@ fn test_vote_deposit_too_new() {
     let voter_lock = fixture.voter_lock.clone();
     plan.deposit =
         Some(fixture.dao_deposit_cell(&voter_lock, VOTE_AMOUNT, Some(proposal.block_number)));
+    let tx = vote_tx(&mut fixture, &proposal, &plan);
+
+    assert_script_error(&fixture.context, &tx, Error::DaoDepositTooNew);
+}
+
+/// Spec: vote, "Processing" - a DAO deposit must be older than the proposal by
+/// at least `config.dao_maturity` blocks. A deposit one block short is rejected.
+#[test]
+fn test_vote_deposit_not_mature_enough() {
+    let mut fixture = Fixture::new();
+    let (proposal, mut plan) = vote_setup(&mut fixture);
+    let voter_lock = fixture.voter_lock.clone();
+    plan.deposit = Some(fixture.dao_deposit_cell(
+        &voter_lock,
+        VOTE_AMOUNT,
+        Some(proposal.block_number - DAO_MATURITY + 1),
+    ));
+    let tx = vote_tx(&mut fixture, &proposal, &plan);
+
+    assert_script_error(&fixture.context, &tx, Error::DaoDepositTooNew);
+}
+
+/// Spec: vote, "Processing" - the required age is read from
+/// `config.dao_maturity`, not fixed by the script.
+#[test]
+fn test_vote_deposit_maturity_comes_from_config() {
+    let mut fixture = Fixture::new();
+    fixture.config.dao_maturity = DAO_MATURITY + 1;
+    fixture.refresh_config_cell();
+    let (proposal, plan) = vote_setup(&mut fixture);
     let tx = vote_tx(&mut fixture, &proposal, &plan);
 
     assert_script_error(&fixture.context, &tx, Error::DaoDepositTooNew);
