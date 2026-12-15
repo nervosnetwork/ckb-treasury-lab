@@ -53,6 +53,10 @@ pub struct Config {
     pub veto_lock_script_hash: [u8; 32],
     /// The minimum `vote_amount` (in shannons) a vote cell may declare.
     pub minimal_vote_amount: u64,
+    /// The minimum number of blocks by which a DAO deposit must predate the
+    /// proposal. A block count, compared with the block numbers that created
+    /// the cells.
+    pub dao_maturity: u64,
 }
 
 impl Config {
@@ -74,6 +78,7 @@ impl Config {
             challenge_time: u64_of(packed.challenge_time()),
             veto_lock_script_hash: byte32_of(packed.veto_lock_script_hash()),
             minimal_vote_amount: u64_of(packed.minimal_vote_amount()),
+            dao_maturity: u64_of(packed.dao_maturity()),
         })
     }
 

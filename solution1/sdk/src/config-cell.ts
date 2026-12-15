@@ -46,6 +46,8 @@ export interface CreateConfigCellParams {
   vetoLockScriptHash?: ccc.HexLike;
   /** Minimum `vote_amount` of a vote cell, in shannons. */
   minimalVoteAmount?: bigint | number;
+  /** Minimum blocks by which a DAO deposit must predate the proposal. */
+  daoMaturity?: bigint | number;
   /** Capacity of the config cell, in shannons; defaults to the minimum. */
   capacity?: bigint | number;
 }
@@ -72,6 +74,7 @@ export interface UpdateConfigCellParams {
   vetoLock?: string | ccc.ScriptLike;
   vetoLockScriptHash?: ccc.HexLike;
   minimalVoteAmount?: bigint | number;
+  daoMaturity?: bigint | number;
   capacity?: bigint | number;
 }
 
@@ -105,6 +108,7 @@ function buildConfigData(
     challengeTime: BigInt(params.challengeTime ?? 0),
     vetoLockScriptHash,
     minimalVoteAmount: BigInt(params.minimalVoteAmount ?? 0),
+    daoMaturity: BigInt(params.daoMaturity ?? 0),
   };
 }
 
@@ -229,6 +233,10 @@ export async function updateConfigCell(
       params.minimalVoteAmount === undefined
         ? current.data.minimalVoteAmount
         : BigInt(params.minimalVoteAmount),
+    daoMaturity:
+      params.daoMaturity === undefined
+        ? current.data.daoMaturity
+        : BigInt(params.daoMaturity),
   });
 
   const capacity =
@@ -318,7 +326,8 @@ export async function checkDeployment(
         `yes_threshold ${info.data.yesThreshold}, ` +
         `vote_window ${info.data.voteWindow}, ` +
         `minimal_proposal_capacity ${info.data.minimalProposalCapacity}, ` +
-        `minimal_vote_amount ${info.data.minimalVoteAmount}`,
+        `minimal_vote_amount ${info.data.minimalVoteAmount}, ` +
+        `dao_maturity ${info.data.daoMaturity}`,
     });
   } catch (error) {
     checks.push({

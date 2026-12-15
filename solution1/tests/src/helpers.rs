@@ -42,6 +42,8 @@ pub const VOTE_DURATION: u64 = 10;
 pub const VOTE_WINDOW: u64 = 10;
 /// `config.challenge_time` of the default fixture.
 pub const CHALLENGE_TIME: u64 = 10;
+/// `config.dao_maturity` of the default fixture.
+pub const DAO_MATURITY: u64 = 10;
 
 /// Capacity of the default proposal cell: `config.minimal_proposal_capacity`
 /// plus a margin.
@@ -206,6 +208,8 @@ pub struct ConfigValues {
     pub veto_lock_script_hash: [u8; 32],
     /// The minimum `vote_amount` a vote cell may declare.
     pub minimal_vote_amount: u64,
+    /// The minimum number of blocks a DAO deposit must predate the proposal.
+    pub dao_maturity: u64,
 }
 
 impl Default for ConfigValues {
@@ -219,6 +223,7 @@ impl Default for ConfigValues {
             challenge_time: CHALLENGE_TIME,
             veto_lock_script_hash: [0u8; 32],
             minimal_vote_amount: MINIMAL_VOTE_AMOUNT,
+            dao_maturity: DAO_MATURITY,
         }
     }
 }
@@ -496,6 +501,7 @@ impl Fixture {
             .challenge_time(self.config.challenge_time.to_le_bytes())
             .veto_lock_script_hash(self.config.veto_lock_script_hash)
             .minimal_vote_amount(self.config.minimal_vote_amount.to_le_bytes())
+            .dao_maturity(self.config.dao_maturity.to_le_bytes())
             .build()
             .as_slice()
             .to_vec()

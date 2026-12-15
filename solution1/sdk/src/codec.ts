@@ -46,6 +46,7 @@ export const VotingConfigCodec = ccc.mol.table({
   challengeTime: ccc.mol.Uint64,
   vetoLockScriptHash: ccc.mol.Byte32,
   minimalVoteAmount: ccc.mol.Uint64,
+  daoMaturity: ccc.mol.Uint64,
 });
 
 /** Decoded `VotingConfig` with `bigint` counters. */
@@ -64,6 +65,7 @@ export interface VotingConfig {
   challengeTime: bigint;
   vetoLockScriptHash: ccc.Hex;
   minimalVoteAmount: bigint;
+  daoMaturity: bigint;
 }
 
 /** `table ProposalCellData` of the proposal / finalized / passed cell. */

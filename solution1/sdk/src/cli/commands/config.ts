@@ -34,6 +34,7 @@ export function registerConfigCommands(program: Command): void {
     .option("--challenge-time <blocks>", "blocks before a proposal passes", "0")
     .option("--veto-lock <address>", "lock allowed to veto a proposal")
     .option("--minimal-vote-amount <ckb>", "minimum vote amount", "0")
+    .option("--dao-maturity <blocks>", "minimum DAO deposit age", "0")
     .option("--capacity <ckb>", "capacity of the config cell")
     .option("--write <path>", "patch the config Type ID into this config file")
     .action(
@@ -50,6 +51,7 @@ export function registerConfigCommands(program: Command): void {
           challengeTime: options.challengeTime,
           vetoLock: options.vetoLock,
           minimalVoteAmount: shannons(options.minimalVoteAmount),
+          daoMaturity: options.daoMaturity,
           capacity: options.capacity ? shannons(options.capacity) : undefined,
         });
         if (options.write) {
@@ -92,6 +94,7 @@ export function registerConfigCommands(program: Command): void {
     .option("--challenge-time <blocks>", "blocks before a proposal passes")
     .option("--veto-lock <address>", "lock allowed to veto a proposal")
     .option("--minimal-vote-amount <ckb>", "minimum vote amount")
+    .option("--dao-maturity <blocks>", "minimum DAO deposit age")
     .option("--capacity <ckb>", "capacity of the config cell")
     .option("--write <path>", "patch the new config cell into this config file")
     .action(
@@ -117,6 +120,7 @@ export function registerConfigCommands(program: Command): void {
             options.minimalVoteAmount === undefined
               ? undefined
               : shannons(options.minimalVoteAmount),
+          daoMaturity: options.daoMaturity,
           capacity: options.capacity ? shannons(options.capacity) : undefined,
         });
         if (options.write) {
@@ -164,6 +168,7 @@ export function registerConfigCommands(program: Command): void {
             `challenge_time: ${info.data.challengeTime}`,
             `veto_lock_script_hash: ${info.data.vetoLockScriptHash}`,
             `minimal_vote_amount: ${info.data.minimalVoteAmount}`,
+            `dao_maturity: ${info.data.daoMaturity}`,
           ].join("\n"),
         );
       }),

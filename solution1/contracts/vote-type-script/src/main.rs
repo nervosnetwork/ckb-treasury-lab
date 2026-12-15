@@ -152,11 +152,14 @@ fn run() -> Result<(), Error> {
         if lock_hash != vote_lock_hash {
             continue;
         }
-        // The deposit must predate the proposal, which makes the "vote,
-        // withdraw and vote again" trick impossible.
-        if proposal::block_number_of(index, Source::CellDep)? >= proposal.block_number {
+        // The deposit must precede the proposal by `dao_maturity` blocks, which
+        // makes the "vote, withdraw and vote again" trick impossible.
+        let deposit_block = proposal::block_number_of(index, Source::CellDep)?;
+        if deposit_block >= proposal.block_number
+            || proposal.block_number - deposit_block < config.dao_maturity
+        {
             #[cfg(feature = "enable_log")]
-            warn!("a DAO deposit created after the proposal may not be used to vote");
+            warn!("a DAO deposit that is too young may not be used to vote");
             return Err(Error::DaoDepositTooNew);
         }
         let capacity =
